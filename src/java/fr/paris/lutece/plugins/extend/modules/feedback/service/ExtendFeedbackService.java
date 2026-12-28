@@ -70,7 +70,8 @@ import fr.paris.lutece.portal.service.security.LuteceUserService;
 import fr.paris.lutece.portal.service.security.SecurityService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.workflow.WorkflowService;
 import fr.paris.lutece.util.html.HtmlTemplate;
 
@@ -86,6 +87,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 @Named( "extend-feedback.extendFeedbackService" )
 public class ExtendFeedbackService implements IExtendFeedbackService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     
     // TEMPLATE
     private static final String TEMPLATE_FEEDBACK_NOTIFY_MESSAGE = "skin/plugins/extend/modules/feedback/feedback_notify_message.html";
@@ -323,7 +325,7 @@ public class ExtendFeedbackService implements IExtendFeedbackService
         	}
         	catch ( NullPointerException e )
         	{
-				AppLogService.error( e.getMessage( ), e );
+				LOGGER.error( "The author of the feedback {} cannot be read, the workflow goes on without a user", extendFeedback.getId( ), e );
 			}
             _workflowService.getState( extendFeedback.getId( ), extendFeedback.getResourceType( ), config.getIdWorkflow( ), extendFeedback.getIdResource( ) );
             try
@@ -338,7 +340,7 @@ public class ExtendFeedbackService implements IExtendFeedbackService
                 }
 
                 // The automatic action daemon is already processing this feedback: the creation of the feedback must not fail
-                AppLogService.info( "Automatic action skipped for the feedback {}: {}", extendFeedback.getId( ), e.getCause( ).getMessage( ) );
+                LOGGER.info( "Automatic action skipped for the feedback {}: {}", extendFeedback.getId( ), e.getCause( ).getMessage( ) );
             }
             
             return true;

@@ -56,7 +56,8 @@ import fr.paris.lutece.plugins.workflowcore.exception.ResourceWorkflowLockedExce
 import fr.paris.lutece.portal.service.admin.AdminUserService;
 import fr.paris.lutece.portal.service.template.HtmlMarkup;
 import fr.paris.lutece.portal.service.util.AppException;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.workflow.WorkflowService;
 import fr.paris.lutece.portal.util.mvc.admin.MVCAdminJspBean;
 import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
@@ -79,6 +80,7 @@ import jakarta.enterprise.context.SessionScoped;
 @Controller( controllerJsp = "ManageFeedback.jsp", controllerPath = "jsp/admin/plugins/extend/modules/feedback/", right = "FEEDBACK_MANAGEMENT", securityTokenEnabled = true )
 public class FeedbackJspBean extends MVCAdminJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /**
      * 
      */
@@ -214,7 +216,7 @@ public class FeedbackJspBean extends MVCAdminJspBean
         }
         catch ( AppException e )
         {
-            AppLogService.error( "Error detail feedback for id feedback {} - cause : {}", _nIdFeedback, e.getMessage( ), e );
+            LOGGER.error( "Error detail feedback for id feedback {}", _nIdFeedback, e );
         }
         return redirectView( request, VIEW_LIST_FEEDBACK );
     }
@@ -288,13 +290,13 @@ public class FeedbackJspBean extends MVCAdminJspBean
                     }
                     else
                     {
-                        AppLogService.error( "Error processing action for id feedback {} - cause : {}", _nIdFeedback, e.getMessage( ), e );
+                        LOGGER.error( "Error processing action for id feedback {}", _nIdFeedback, e );
                     }
                 }
             }
             else
             {
-                AppLogService.error( "Error processing action for feedback {} - cause : the feedback doesn't exist", _nIdFeedback );
+                LOGGER.error( "Error processing action for feedback {} - cause : the feedback doesn't exist", _nIdFeedback );
             }
             return redirect( request, VIEW_DETAIL_FEEDBACK, FeedbackConstants.PARAMETER_ID_FEEDBACK, _nIdFeedback );
 
@@ -369,13 +371,13 @@ public class FeedbackJspBean extends MVCAdminJspBean
                     }
                     else
                     {
-                        AppLogService.error( "Error processing action for record {}", _nIdFeedback, e );
+                        LOGGER.error( "Error processing action for record {}", _nIdFeedback, e );
                     }
                 }
             }
             else
             {
-                AppLogService.error( "Error processing action for feedback {} - cause : the feedback doesn't exist", _nIdFeedback );
+                LOGGER.error( "Error processing action for feedback {} - cause : the feedback doesn't exist", _nIdFeedback );
             }
             return redirect( request, VIEW_DETAIL_FEEDBACK, FeedbackConstants.PARAMETER_ID_FEEDBACK, _nIdFeedback );
         }
