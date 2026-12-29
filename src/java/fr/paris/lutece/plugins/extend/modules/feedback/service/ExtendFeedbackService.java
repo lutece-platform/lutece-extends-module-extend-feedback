@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.extend.modules.feedback.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,6 +89,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class ExtendFeedbackService implements IExtendFeedbackService
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog USER_ERRORS = new RepeatedErrorLog( LOGGER );
     
     // TEMPLATE
     private static final String TEMPLATE_FEEDBACK_NOTIFY_MESSAGE = "skin/plugins/extend/modules/feedback/feedback_notify_message.html";
@@ -319,14 +321,16 @@ public class ExtendFeedbackService implements IExtendFeedbackService
         if ( config.getIdWorkflow( ) > 0 )
         {
         	User user = null;
-        	try
+        	String strGuid = extendFeedback.getResourceExtenderHistory( ) == null ? null : extendFeedback.getResourceExtenderHistory( ).getUserGuid( );
+        	// a visitor who is not signed in has no guid
+        	if ( StringUtils.isNotBlank( strGuid ) && SecurityService.isAuthenticationEnable( ) )
         	{
-        		user =  LuteceUserService.getLuteceUserFromName( extendFeedback.getResourceExtenderHistory( ).getUserGuid( ) );
+        		user = LuteceUserService.getLuteceUserFromName( strGuid );
+        		if ( user == null )
+        		{
+        			USER_ERRORS.warnWithoutException( "user", "The author of the feedback " + extendFeedback.getId( ) + " is not found, the workflow goes on without a user" );
+        		}
         	}
-        	catch ( NullPointerException e )
-        	{
-				LOGGER.error( "The author of the feedback {} cannot be read, the workflow goes on without a user", extendFeedback.getId( ), e );
-			}
             _workflowService.getState( extendFeedback.getId( ), extendFeedback.getResourceType( ), config.getIdWorkflow( ), extendFeedback.getIdResource( ) );
             try
             {
